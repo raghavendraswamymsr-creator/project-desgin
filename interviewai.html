@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewAI — Prepare Smarter. Interview Better.</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS & RESET
+   ============================================================ */
+:root {
+  --bg:        #0f172a;
+  --bg2:       #111827;
+  --bg3:       #1e293b;
+  --glass:     rgba(255,255,255,0.06);
+  --glass2:    rgba(255,255,255,0.10);
+  --border:    rgba(255,255,255,0.10);
+  --primary:   #7c3aed;
+  --primary2:  #9f5dff;
+  --secondary: #06b6d4;
+  --accent:    #3b82f6;
+  --pink:      #ec4899;
+  --green:     #10b981;
+  --text:      #f8fafc;
+  --muted:     #94a3b8;
+  --card-r:    16px;
+  --trans:     all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="light"] {
+  --bg:      #f0f4ff;
+  --bg2:     #e8eeff;
+  --bg3:     #dde6ff;
+  --glass:   rgba(0,0,0,0.04);
+  --glass2:  rgba(0,0,0,0.08);
+  --border:  rgba(0,0,0,0.10);
+  --text:    #0f172a;
+  --muted:   #475569;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary2); }
+
+/* ============================================================
+   ANIMATED BACKGROUND
+   ============================================================ */
+.bg-animated {
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--bg);
+  overflow: hidden;
+}
+.bg-animated::before, .bg-animated::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.18;
+  animation: drift 15s ease-in-out infinite alternate;
+}
+.bg-animated::before {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, var(--primary), transparent);
+  top: -200px; left: -200px;
+}
+.bg-animated::after {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--secondary), transparent);
+  bottom: -200px; right: -200px;
+  animation-delay: -7s;
+}
+.bg-blob3 {
+  position: fixed;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--accent), transparent);
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.10;
+  top: 40%; left: 40%;
+  animation: drift 20s ease-in-out infinite alternate-reverse;
+  z-index: -1;
+}
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(80px, 60px) scale(1.1); }
+}
+
+/* Grid overlay */
+.bg-grid {
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.navbar {
+  background: rgba(15,23,42,0.85) !important;
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  transition: var(--trans);
+}
+[data-theme="light"] .navbar { background: rgba(240,244,255,0.85) !important; }
+
+.navbar-brand {
+  font-weight: 800;
+  font-size: 1.4rem;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+.nav-link {
+  color: var(--muted) !important;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 6px 14px !important;
+  border-radius: 8px;
+  transition: var(--trans);
+  position: relative;
+}
+.nav-link:hover, .nav-link.active {
+  color: var(--text) !important;
+  background: var(--glass);
+}
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px; left: 50%;
+  transform: translateX(-50%);
+  width: 4px; height: 4px;
+  background: var(--secondary);
+  border-radius: 50%;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  width: 44px; height: 24px;
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: var(--trans);
+}
+.theme-toggle::after {
+  content: '🌙';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  line-height: 20px; text-align: center;
+  transition: var(--trans);
+}
+[data-theme="light"] .theme-toggle::after {
+  content: '☀️';
+  left: 22px;
+  background: var(--secondary);
+}
+
+/* Glow button */
+.btn-glow {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff !important;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  position: relative;
+  overflow: hidden;
+  transition: var(--trans);
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  cursor: pointer;
+}
+.btn-glow::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  opacity: 0;
+  transition: var(--trans);
+}
+.btn-glow:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,58,237,0.6); }
+.btn-glow:hover::before { opacity: 1; }
+.btn-glow span { position: relative; z-index: 1; }
+
+.btn-outline-glow {
+  background: transparent;
+  color: var(--secondary) !important;
+  border: 1px solid var(--secondary);
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--trans);
+  cursor: pointer;
+}
+.btn-outline-glow:hover {
+  background: var(--secondary);
+  color: var(--bg) !important;
+  box-shadow: 0 0 24px rgba(6,182,212,0.4);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.page { display: none; min-height: 100vh; padding-top: 80px; }
+.page.active { display: block; }
+
+/* ============================================================
+   HOME PAGE
+   ============================================================ */
+.hero {
+  min-height: calc(100vh - 80px);
+  display: flex; align-items: center;
+  padding: 60px 0;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--glass2);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--secondary);
+  letter-spacing: 0.5px;
+  margin-bottom: 24px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-badge-dot {
+  width: 8px; height: 8px;
+  background: var(--secondary);
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -2px;
+  animation: fadeUp 0.7s ease 0.1s both;
+}
+.gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 4s ease infinite;
+}
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.hero p { color: var(--muted); font-size: 1.1rem; max-width: 500px; animation: fadeUp 0.7s ease 0.2s both; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+/* AI avatar illustration */
+.hero-visual {
+  position: relative;
+  animation: fadeUp 0.8s ease 0.3s both;
+}
+.ai-avatar-ring {
+  width: 380px; height: 380px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+  padding: 3px;
+  animation: spin 8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-avatar-inner {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.ai-face {
+  width: 200px; height: 200px;
+  position: relative;
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+
+/* Feature cards row */
+.feature-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 28px;
+  transition: var(--trans);
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(124,58,237,0.06));
+  opacity: 0; transition: var(--trans);
+}
+.feature-card:hover { transform: translateY(-6px); border-color: rgba(124,58,237,0.4); box-shadow: 0 16px 48px rgba(124,58,237,0.15); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+}
+.feature-card h5 { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+.feature-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+
+/* Stats strip */
+.stats-strip {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0;
+  background: var(--glass);
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 2.5rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+
+/* How it works */
+.step-card {
+  text-align: center; position: relative;
+}
+.step-num {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 1.2rem;
+  margin: 0 auto 16px;
+  box-shadow: 0 0 30px rgba(124,58,237,0.4);
+}
+.step-card h6 { font-weight: 700; margin-bottom: 8px; }
+.step-card p { color: var(--muted); font-size: 0.85rem; }
+
+/* Testimonials */
+.testimonial-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 28px;
+  transition: var(--trans);
+}
+.testimonial-card:hover { transform: translateY(-4px); border-color: rgba(6,182,212,0.3); }
+.test-stars { color: #fbbf24; font-size: 0.9rem; margin-bottom: 12px; }
+.test-text { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px; font-style: italic; }
+.test-author { display: flex; align-items: center; gap: 12px; }
+.test-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem;
+}
+.test-name { font-weight: 700; font-size: 0.9rem; }
+.test-role { color: var(--muted); font-size: 0.78rem; }
+
+/* CTA section */
+.cta-section {
+  background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1));
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 24px;
+  padding: 64px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: conic-gradient(from 0deg, transparent 0deg 60deg, rgba(124,58,237,0.06) 60deg 120deg, transparent 120deg 180deg, rgba(6,182,212,0.06) 180deg 240deg, transparent 240deg 300deg, rgba(59,130,246,0.06) 300deg 360deg);
+  animation: spin 20s linear infinite;
+}
+
+/* Footer */
+footer {
+  background: var(--glass);
+  border-top: 1px solid var(--border);
+  padding: 48px 0 24px;
+  backdrop-filter: blur(12px);
+}
+.footer-brand { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
+.footer-desc { color: var(--muted); font-size: 0.85rem; max-width: 260px; line-height: 1.7; }
+.footer-heading { font-weight: 700; font-size: 0.9rem; margin-bottom: 16px; color: var(--text); }
+.footer-link { display: block; color: var(--muted); font-size: 0.85rem; text-decoration: none; margin-bottom: 8px; transition: var(--trans); }
+.footer-link:hover { color: var(--secondary); padding-left: 4px; }
+.social-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  text-decoration: none;
+  transition: var(--trans);
+  font-size: 0.9rem;
+}
+.social-icon:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: translateY(-3px); }
+.footer-divider { border-color: var(--border); margin: 28px 0 16px; }
+.footer-copy { color: var(--muted); font-size: 0.8rem; text-align: center; }
+
+/* ============================================================
+   AUTH PAGE
+   ============================================================ */
+.auth-wrapper {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 100px 0 40px;
+}
+.auth-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 48px 44px;
+  backdrop-filter: blur(24px);
+  max-width: 480px; width: 100%;
+  margin: 0 auto;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+}
+.auth-logo { text-align: center; margin-bottom: 32px; }
+.auth-logo h2 { font-size: 1.8rem; font-weight: 900; }
+.auth-tabs {
+  display: flex;
+  background: var(--glass2);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.auth-tab {
+  flex: 1; text-align: center; padding: 10px;
+  border-radius: 10px;
+  font-weight: 600; font-size: 0.9rem;
+  cursor: pointer; transition: var(--trans);
+  color: var(--muted);
+}
+.auth-tab.active { background: var(--primary); color: #fff; }
+
+/* Form inputs */
+.form-group { margin-bottom: 20px; }
+.form-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; display: block; }
+.form-input {
+  width: 100%;
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.9rem;
+  transition: var(--trans);
+  outline: none;
+}
+.form-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+}
+.form-input::placeholder { color: var(--muted); }
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .form-input { padding-left: 44px; }
+.input-icon-wrap .icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 0.9rem;
+}
+.form-input.has-error { border-color: #ef4444; }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dashboard-layout {
+  display: flex; min-height: 100vh; padding-top: 80px;
+}
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  background: var(--glass);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+  padding: 24px 0;
+  position: fixed; top: 80px; bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+  transition: var(--trans);
+}
+.sidebar-section { padding: 0 16px; margin-bottom: 8px; }
+.sidebar-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; padding: 0 8px; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.88rem; font-weight: 500;
+  cursor: pointer; transition: var(--trans);
+  margin-bottom: 2px;
+}
+.sidebar-item:hover { color: var(--text); background: var(--glass2); }
+.sidebar-item.active { color: var(--text); background: rgba(124,58,237,0.18); border: 1px solid rgba(124,58,237,0.25); }
+.sidebar-item.active .sidebar-icon { color: var(--primary); }
+.sidebar-icon { width: 20px; text-align: center; font-size: 1rem; }
+.sidebar-badge {
+  margin-left: auto;
+  background: var(--primary);
+  color: #fff; font-size: 0.7rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 100px;
+}
+.sidebar-avatar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+}
+.avatar-img {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+}
+.avatar-name { font-weight: 700; font-size: 0.88rem; }
+.avatar-role { color: var(--muted); font-size: 0.75rem; }
+
+.main-content {
+  margin-left: 260px; flex: 1; padding: 32px;
+  min-height: calc(100vh - 80px);
+}
+.page-header { margin-bottom: 32px; }
+.page-header h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+.page-header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+/* Stat cards */
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 24px;
+  transition: var(--trans);
+  position: relative; overflow: hidden;
+}
+.stat-card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.3); box-shadow: 0 12px 40px rgba(124,58,237,0.1); }
+.stat-card-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; margin-bottom: 16px;
+}
+.stat-card-val { font-size: 2rem; font-weight: 900; letter-spacing: -1px; }
+.stat-card-label { color: var(--muted); font-size: 0.82rem; font-weight: 500; margin-top: 4px; }
+.stat-card-trend {
+  position: absolute; top: 20px; right: 20px;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.78rem; font-weight: 600; color: var(--green);
+}
+
+/* Progress rings */
+.progress-ring-wrap { text-align: center; }
+.progress-ring {
+  transform: rotate(-90deg);
+}
+.progress-ring circle { transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1); }
+.ring-label { text-align: center; margin-top: 12px; }
+.ring-label .val { font-size: 1.4rem; font-weight: 900; }
+.ring-label .lbl { color: var(--muted); font-size: 0.78rem; }
+
+/* Glass panel */
+.glass-panel {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r);
+  padding: 24px;
+  backdrop-filter: blur(12px);
+}
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.panel-title { font-weight: 700; font-size: 1rem; }
+.panel-action { color: var(--secondary); font-size: 0.82rem; cursor: pointer; text-decoration: none; font-weight: 600; }
+
+/* Activity list */
+.activity-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.activity-text { font-size: 0.85rem; }
+.activity-time { color: var(--muted); font-size: 0.78rem; margin-left: auto; white-space: nowrap; }
+
+/* Leaderboard */
+.lb-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.lb-item:last-child { border-bottom: none; }
+.lb-rank { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; }
+.lb-name { font-weight: 600; font-size: 0.88rem; flex: 1; }
+.lb-score { font-weight: 700; font-size: 0.9rem; }
+
+/* Bar chart simple */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.bar {
+  width: 100%; border-radius: 6px 6px 0 0;
+  background: linear-gradient(to top, var(--primary), var(--secondary));
+  transition: height 1.5s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+.bar:hover { filter: brightness(1.2); }
+.bar-day { font-size: 0.7rem; color: var(--muted); }
+
+/* ============================================================
+   MOCK INTERVIEW PAGE
+   ============================================================ */
+.interview-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+.interview-main { display: flex; flex-direction: column; gap: 24px; }
+.interview-sidebar { display: flex; flex-direction: column; gap: 24px; }
+
+.ai-interviewer {
+  text-align: center; padding: 32px;
+}
+.ai-avatar-large {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+  padding: 3px;
+  margin: 0 auto 16px;
+  animation: spin 6s linear infinite;
+}
+.ai-avatar-large-inner {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+}
+.ai-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(16,185,129,0.15);
+  border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 100px; padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 600; color: var(--green);
+}
+.ai-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+
+.question-display {
+  background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(6,182,212,0.05));
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: var(--card-r); padding: 28px;
+}
+.q-num { font-size: 0.78rem; font-weight: 700; color: var(--secondary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.7; }
+
+.voice-controls { text-align: center; padding: 24px; }
+.record-btn {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; color: #fff;
+  margin: 0 auto 16px;
+  transition: var(--trans);
+  box-shadow: 0 0 30px rgba(239,68,68,0.4);
+  position: relative;
+}
+.record-btn.recording {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  animation: recordPulse 1s ease-in-out infinite;
+}
+.record-btn.recording::before {
+  content: '';
+  position: absolute; inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(239,68,68,0.4);
+  animation: ripple 1.5s ease-out infinite;
+}
+@keyframes recordPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+@keyframes ripple { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.5);opacity:0} }
+
+.transcript-box {
+  background: var(--glass2);
+  border: 1px dashed var(--border);
+  border-radius: 12px; padding: 16px;
+  min-height: 100px;
+  font-size: 0.88rem; line-height: 1.8; color: var(--muted);
+  font-family: 'Space Mono', monospace;
+}
+.transcript-cursor { display: inline-block; width: 2px; height: 14px; background: var(--secondary); margin-left: 2px; animation: blink 0.8s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* Confidence meter */
+.confidence-meter {
+  background: var(--glass2);
+  border-radius: 8px; height: 10px; overflow: hidden;
+}
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 8px;
+  transition: width 0.5s ease;
+}
+.waveform {
+  display: flex; align-items: center; gap: 3px; height: 40px; justify-content: center;
+}
+.wave-bar {
+  width: 3px; border-radius: 3px;
+  background: linear-gradient(to top, var(--primary), var(--secondary));
+  animation: wave 0.8s ease-in-out infinite;
+}
+@keyframes wave { 0%,100%{transform:scaleY(0.3)} 50%{transform:scaleY(1)} }
+
+/* ============================================================
+   QUIZ PAGE
+   ============================================================ */
+.quiz-layout { display: grid; grid-template-columns: 1fr 280px; gap: 24px; }
+.quiz-progress-bar {
+  height: 6px; background: var(--glass2); border-radius: 3px; overflow: hidden; margin-bottom: 24px;
+}
+.quiz-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 3px; transition: width 0.5s ease;
+}
+.quiz-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r); padding: 32px;
+}
+.quiz-q-num { font-size: 0.78rem; color: var(--muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.quiz-q-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 24px; line-height: 1.6; }
+.quiz-option {
+  background: var(--glass2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px;
+  margin-bottom: 10px; cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  font-size: 0.9rem; font-weight: 500;
+  transition: var(--trans);
+}
+.quiz-option:hover { border-color: var(--primary); background: rgba(124,58,237,0.08); }
+.quiz-option.selected { border-color: var(--primary); background: rgba(124,58,237,0.15); }
+.quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,0.12); color: var(--green); }
+.quiz-option.wrong { border-color: #ef4444; background: rgba(239,68,68,0.12); color: #ef4444; }
+.option-letter {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--glass2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
+}
+.code-snippet {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem; line-height: 1.8;
+  color: #93c5fd; margin-bottom: 20px;
+  overflow-x: auto;
+}
+.code-keyword { color: var(--primary2); }
+.code-func { color: var(--secondary); }
+.code-str { color: var(--green); }
+.code-comment { color: var(--muted); }
+
+.timer-circle {
+  width: 80px; height: 80px; margin: 0 auto 16px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) 0deg, var(--glass2) 0deg);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700; font-size: 1.1rem;
+  position: relative;
+}
+.timer-circle::before {
+  content: '';
+  position: absolute; inset: 5px;
+  border-radius: 50%; background: var(--bg2);
+}
+.timer-inner { position: relative; z-index: 1; }
+
+/* ============================================================
+   COMMUNICATION FEEDBACK
+   ============================================================ */
+.comm-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
+.score-band {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--card-r); padding: 24px;
+}
+.score-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; }
+.score-bar { height: 10px; background: var(--glass2); border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+.score-fill { height: 100%; border-radius: 5px; transition: width 1.5s cubic-bezier(0.4,0,0.2,1); }
+.feedback-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--glass2); border: 1px solid var(--border);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 0.78rem; font-weight: 600;
+  margin: 4px;
+}
+
+/* ============================================================
+   RESUME ANALYZER
+   ============================================================ */
+.upload-zone {
+  border: 2px dashed rgba(124,58,237,0.4);
+  border-radius: 20px; padding: 60px;
+  text-align: center; cursor: pointer;
+  transition: var(--trans);
+  background: rgba(124,58,237,0.04);
+}
+.upload-zone:hover {
+  border-color: var(--primary);
+  background: rgba(124,58,237,0.08);
+}
+.upload-icon { font-size: 3rem; margin-bottom: 16px; }
+.upload-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+.upload-sub { color: var(--muted); font-size: 0.85rem; }
+.resume-score-big {
+  width: 160px; height: 160px; margin: 0 auto;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) 0deg 288deg, var(--glass2) 288deg);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.resume-score-big::before {
+  content: '';
+  position: absolute; inset: 10px;
+  border-radius: 50%; background: var(--bg2);
+}
+.resume-score-inner { position: relative; z-index: 1; text-align: center; }
+.resume-score-val { font-size: 2.2rem; font-weight: 900; }
+.resume-score-lbl { color: var(--muted); font-size: 0.78rem; }
+.suggestion-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px; background: var(--glass2); border-radius: 10px; margin-bottom: 10px;
+}
+.suggestion-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem; }
+.suggestion-text { font-size: 0.85rem; line-height: 1.6; }
+
+/* ============================================================
+   ADMIN DASHBOARD
+   ============================================================ */
+.admin-table {
+  width: 100%; border-collapse: collapse; font-size: 0.85rem;
+}
+.admin-table th {
+  text-align: left; padding: 12px 16px;
+  color: var(--muted); font-weight: 600; font-size: 0.78rem;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+.admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.admin-table tr:hover td { background: var(--glass2); }
+.admin-table tr:last-child td { border-bottom: none; }
+.badge-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 100px; padding: 3px 10px;
+  font-size: 0.75rem; font-weight: 700;
+}
+.badge-active { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+.badge-inactive { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+.badge-pending { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+.mini-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ============================================================
+   CHATBOT FLOATING BUTTON
+   ============================================================ */
+.chatbot-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+}
+.chatbot-btn {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; color: #fff;
+  box-shadow: 0 8px 32px rgba(124,58,237,0.5);
+  transition: var(--trans);
+  animation: float 3s ease-in-out infinite;
+}
+.chatbot-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(124,58,237,0.7); }
+.chatbot-panel {
+  position: absolute; bottom: 74px; right: 0;
+  width: 300px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  display: none;
+  animation: fadeUp 0.3s ease;
+}
+.chatbot-panel.open { display: block; }
+.chatbot-header {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.chatbot-header-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+.chatbot-header-title { font-weight: 700; font-size: 0.9rem; }
+.chatbot-header-sub { font-size: 0.72rem; opacity: 0.8; }
+.chatbot-msgs { height: 220px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; line-height: 1.6; }
+.chat-msg.ai { background: var(--glass2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+.chat-msg.user { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chatbot-input { display: flex; padding: 12px; gap: 8px; border-top: 1px solid var(--border); }
+.chatbot-input input { flex: 1; background: var(--glass2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 0.82rem; outline: none; }
+.chatbot-input button { background: var(--primary); border: none; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
+
+/* ============================================================
+   LOADING SPINNER
+   ============================================================ */
+.loading-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 20px;
+  transition: opacity 0.5s;
+}
+.loading-overlay.hide { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--glass2);
+  border-top-color: var(--primary);
+  border-right-color: var(--secondary);
+  animation: spin 1s linear infinite;
+}
+.loading-brand { font-size: 1.5rem; font-weight: 900; }
+
+/* ============================================================
+   SECTION UTILS
+   ============================================================ */
+.section { padding: 80px 0; }
+.section-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--secondary); margin-bottom: 12px; }
+.section-title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; letter-spacing: -1px; margin-bottom: 16px; }
+.section-sub { color: var(--muted); font-size: 1rem; max-width: 560px; }
+
+.divider-glow { height: 1px; background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent); opacity: 0.4; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 992px) {
+  .sidebar { transform: translateX(-260px); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .interview-layout { grid-template-columns: 1fr; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  .comm-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2.2rem; }
+  .ai-avatar-ring { width: 260px; height: 260px; }
+  .auth-card { padding: 32px 24px; }
+  .cta-section { padding: 40px 24px; }
+  .main-content { padding: 16px; }
+  .bar-chart { height: 80px; }
+}
+@media (max-width: 480px) {
+  .hero-visual { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-brand gradient-text">InterviewAI</div>
+  <p style="color:var(--muted);font-size:0.85rem">Initializing AI Engine…</p>
+</div>
+
+<!-- Background -->
+<div class="bg-animated"></div>
+<div class="bg-blob3"></div>
+<div class="bg-grid"></div>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#" onclick="showPage('home')">
+      <i class="fas fa-brain me-2"></i>InterviewAI
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="color:var(--text)">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1" id="mainNav">
+        <li class="nav-item"><a class="nav-link active" href="#" onclick="showPage('home')">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('dashboard')">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('interview')">Mock Interview</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('quiz')">Tech Quiz</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('comm')">Communication</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('resume')">Resume AI</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('admin')">Admin</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme"></div>
+        <button class="btn-outline-glow" onclick="showPage('auth')">Login</button>
+        <button class="btn-glow" onclick="showPage('auth')"><span>Get Started</span></button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HOME PAGE
+     ============================================================ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge"><span class="hero-badge-dot"></span>AI-Powered Interview Coach</div>
+          <h1>Ace Every<br><span class="gradient-text">Interview</span><br>With AI</h1>
+          <p class="mt-4 mb-5">Practice with our intelligent AI interviewer, get real-time feedback, and land your dream job with confidence.</p>
+          <div class="d-flex gap-3 flex-wrap">
+            <button class="btn-glow px-4 py-3" onclick="showPage('auth')"><span><i class="fas fa-rocket me-2"></i>Start Free Trial</span></button>
+            <button class="btn-outline-glow px-4 py-3" onclick="showPage('interview')"><i class="fas fa-play me-2"></i>Watch Demo</button>
+          </div>
+          <div class="d-flex gap-4 mt-5 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <div class="d-flex">
+                <div class="test-avatar" style="font-size:0.7rem;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)">A</div>
+                <div class="test-avatar" style="font-size:0.7rem;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);margin-left:-8px">B</div>
+                <div class="test-avatar" style="font-size:0.7rem;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--secondary));display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);margin-left:-8px">C</div>
+              </div>
+              <div>
+                <div class="test-stars">★★★★★</div>
+                <div style="font-size:0.75rem;color:var(--muted)">50k+ students</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 d-none d-md-block">
+          <div class="hero-visual">
+            <div class="ai-avatar-ring">
+              <div class="ai-avatar-inner">
+                <div class="ai-face">
+                  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+                    <defs>
+                      <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7c3aed"/>
+                        <stop offset="50%" stop-color="#06b6d4"/>
+                        <stop offset="100%" stop-color="#3b82f6"/>
+                      </linearGradient>
+                      <filter id="glow">
+                        <feGaussianBlur stdDeviation="3" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                      </filter>
+                    </defs>
+                    <!-- Head -->
+                    <rect x="50" y="30" width="100" height="110" rx="20" fill="url(#faceGrad)" opacity="0.9"/>
+                    <!-- Screen face -->
+                    <rect x="62" y="45" width="76" height="60" rx="8" fill="#0f172a"/>
+                    <!-- Eyes -->
+                    <rect x="74" y="60" width="18" height="14" rx="4" fill="#06b6d4" filter="url(#glow)"/>
+                    <rect x="108" y="60" width="18" height="14" rx="4" fill="#06b6d4" filter="url(#glow)"/>
+                    <!-- Eye shine -->
+                    <rect x="78" y="63" width="4" height="4" rx="2" fill="white" opacity="0.7"/>
+                    <rect x="112" y="63" width="4" height="4" rx="2" fill="white" opacity="0.7"/>
+                    <!-- Mouth line -->
+                    <path d="M 84 90 Q 100 100 116 90" stroke="#7c3aed" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+                    <!-- Antenna -->
+                    <rect x="97" y="15" width="6" height="20" rx="3" fill="url(#faceGrad)"/>
+                    <circle cx="100" cy="12" r="6" fill="#06b6d4" filter="url(#glow)"/>
+                    <!-- Neck -->
+                    <rect x="90" y="140" width="20" height="16" rx="4" fill="url(#faceGrad)" opacity="0.7"/>
+                    <!-- Body -->
+                    <rect x="60" y="154" width="80" height="40" rx="12" fill="url(#faceGrad)" opacity="0.5"/>
+                    <!-- Side panels -->
+                    <rect x="30" y="80" width="22" height="40" rx="8" fill="url(#faceGrad)" opacity="0.4"/>
+                    <rect x="148" y="80" width="22" height="40" rx="8" fill="url(#faceGrad)" opacity="0.4"/>
+                    <!-- Signal waves -->
+                    <path d="M 22 90 Q 10 100 22 110" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M 16 85 Q 0 100 16 115" stroke="#7c3aed" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.4"/>
+                    <path d="M 178 90 Q 190 100 178 110" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M 184 85 Q 200 100 184 115" stroke="#7c3aed" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.4"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <!-- Floating chips around avatar -->
+            <div style="position:absolute;top:30px;right:-20px;background:var(--glass2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;backdrop-filter:blur(12px);animation:float 3s ease-in-out infinite">
+              <div style="font-size:0.72rem;color:var(--muted)">Confidence</div>
+              <div style="font-weight:800;color:var(--green)">92%</div>
+            </div>
+            <div style="position:absolute;bottom:40px;left:-30px;background:var(--glass2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;backdrop-filter:blur(12px);animation:float 3.5s ease-in-out infinite 0.5s">
+              <div style="font-size:0.72rem;color:var(--muted)">Questions</div>
+              <div style="font-weight:800;color:var(--secondary)">247+</div>
+            </div>
+            <div style="position:absolute;bottom:100px;right:-40px;background:var(--glass2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;backdrop-filter:blur(12px);animation:float 4s ease-in-out infinite 1s">
+              <div style="font-size:0.72rem;color:var(--muted)">AI Score</div>
+              <div style="font-weight:800;gradient-text;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">9.4/10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" id="stat1">0</div>
+          <div class="stat-label">Students Trained</div>
+        </div>
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" id="stat2">0</div>
+          <div class="stat-label">Mock Interviews</div>
+        </div>
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" id="stat3">0</div>
+          <div class="stat-label">Companies Covered</div>
+        </div>
+        <div class="col-6 col-md-3 stat-item">
+          <div class="stat-num" id="stat4">0</div>
+          <div class="stat-label">Success Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-label">Features</div>
+        <h2 class="section-title">Everything You Need to <span class="gradient-text">Succeed</span></h2>
+        <p class="section-sub mx-auto">Comprehensive AI-powered tools designed to transform your interview skills</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(124,58,237,0.15)"><i class="fas fa-microphone" style="color:var(--primary)"></i></div>
+            <h5>AI Mock Interviews</h5>
+            <p>Practice with a realistic AI interviewer that adapts to your responses and provides instant feedback on your performance.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(6,182,212,0.15)"><i class="fas fa-code" style="color:var(--secondary)"></i></div>
+            <h5>Technical Quiz Engine</h5>
+            <p>Hundreds of coding and tech questions covering DSA, System Design, SQL, and more with difficulty progression.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(59,130,246,0.15)"><i class="fas fa-comments" style="color:var(--accent)"></i></div>
+            <h5>Communication Coach</h5>
+            <p>Get scored on fluency, grammar, confidence, and pronunciation with actionable improvement tips.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-file-alt" style="color:var(--green)"></i></div>
+            <h5>Resume Analyzer</h5>
+            <p>Upload your resume and get AI-powered suggestions to improve ATS compatibility and recruiter appeal.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(236,72,153,0.15)"><i class="fas fa-chart-line" style="color:var(--pink)"></i></div>
+            <h5>Progress Analytics</h5>
+            <p>Visualize your improvement over time with detailed analytics and personalized learning paths.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card h-100">
+            <div class="feature-icon" style="background:rgba(251,191,36,0.15)"><i class="fas fa-trophy" style="color:#fbbf24"></i></div>
+            <h5>Leaderboard & Badges</h5>
+            <p>Compete with peers, earn achievement badges, and track your ranking against students from top universities.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-glow"></div>
+
+  <!-- How it works -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-label">Process</div>
+        <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-6 col-md-3">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h6>Sign Up</h6>
+            <p>Create your free account in seconds and set up your interview profile.</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="step-card">
+            <div class="step-num" style="background:linear-gradient(135deg,var(--secondary),var(--accent))">2</div>
+            <h6>Practice</h6>
+            <p>Engage in AI mock interviews tailored to your target role and company.</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="step-card">
+            <div class="step-num" style="background:linear-gradient(135deg,var(--accent),var(--pink))">3</div>
+            <h6>Get Feedback</h6>
+            <p>Receive detailed AI analysis on your answers, tone, and confidence.</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="step-card">
+            <div class="step-num" style="background:linear-gradient(135deg,var(--green),var(--secondary))">4</div>
+            <h6>Get Hired</h6>
+            <p>Walk into your real interview prepared, confident, and ready to win.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" style="background:var(--glass);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="text-center mb-5">
+        <div class="section-label">Success Stories</div>
+        <h2 class="section-title">Students Love <span class="gradient-text">InterviewAI</span></h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="test-stars">★★★★★</div>
+            <p class="test-text">"After just 2 weeks of practice on InterviewAI, I landed my dream job at Google. The AI feedback was incredibly detailed and spot-on!"</p>
+            <div class="test-author">
+              <div class="test-avatar">RK</div>
+              <div><div class="test-name">Rahul Kumar</div><div class="test-role">SWE @ Google · IIT Delhi</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="test-stars">★★★★★</div>
+            <p class="test-text">"The communication feedback feature helped me overcome my fear of speaking. My confidence score went from 54% to 91% in a month!"</p>
+            <div class="test-author">
+              <div class="test-avatar" style="background:linear-gradient(135deg,var(--accent),var(--pink))">PS</div>
+              <div><div class="test-name">Priya Sharma</div><div class="test-role">Product Manager @ Microsoft</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="testimonial-card">
+            <div class="test-stars">★★★★★</div>
+            <p class="test-text">"The resume analyzer found 12 issues I never noticed. After fixing them, I got 3x more callbacks within a week. Absolutely worth it!"</p>
+            <div class="test-author">
+              <div class="test-avatar" style="background:linear-gradient(135deg,var(--green),var(--secondary))">AM</div>
+              <div><div class="test-name">Arjun Mehta</div><div class="test-role">Data Scientist @ Amazon</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-section">
+        <div style="position:relative;z-index:1">
+          <h2 class="section-title">Ready to Land Your <span class="gradient-text">Dream Job?</span></h2>
+          <p class="section-sub mx-auto mb-4">Join 50,000+ students who have transformed their interview skills with InterviewAI</p>
+          <button class="btn-glow px-5 py-3" onclick="showPage('auth')" style="font-size:1rem"><span><i class="fas fa-bolt me-2"></i>Start Free — No Credit Card Needed</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="footer-brand gradient-text"><i class="fas fa-brain me-2"></i>InterviewAI</div>
+          <p class="footer-desc">AI-powered interview preparation platform helping students land their dream jobs at top companies.</p>
+          <div class="d-flex gap-2 mt-3">
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="footer-heading">Product</div>
+          <a class="footer-link" href="#">Features</a>
+          <a class="footer-link" href="#">Pricing</a>
+          <a class="footer-link" href="#">Changelog</a>
+          <a class="footer-link" href="#">Roadmap</a>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="footer-heading">Company</div>
+          <a class="footer-link" href="#">About</a>
+          <a class="footer-link" href="#">Blog</a>
+          <a class="footer-link" href="#">Careers</a>
+          <a class="footer-link" href="#">Contact</a>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="footer-heading">Resources</div>
+          <a class="footer-link" href="#">Docs</a>
+          <a class="footer-link" href="#">Interview Tips</a>
+          <a class="footer-link" href="#">Question Bank</a>
+          <a class="footer-link" href="#">Community</a>
+        </div>
+        <div class="col-6 col-md-2">
+          <div class="footer-heading">Legal</div>
+          <a class="footer-link" href="#">Privacy</a>
+          <a class="footer-link" href="#">Terms</a>
+          <a class="footer-link" href="#">Cookies</a>
+          <a class="footer-link" href="#">Security</a>
+        </div>
+      </div>
+      <hr class="footer-divider">
+      <div class="footer-copy">© 2025 InterviewAI. All rights reserved. Built with ❤️ for aspiring engineers.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     AUTH PAGE
+     ============================================================ -->
+<div class="page" id="page-auth">
+  <div class="auth-wrapper">
+    <div class="container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="gradient-text" style="font-size:2rem;font-weight:900;margin-bottom:4px"><i class="fas fa-brain me-2"></i>InterviewAI</div>
+          <p style="color:var(--muted);font-size:0.85rem">Prepare Smarter. Interview Better.</p>
+        </div>
+        <div class="auth-tabs">
+          <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+          <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Sign Up</div>
+        </div>
+        <!-- Login form -->
+        <div id="login-form">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-icon-wrap">
+              <i class="fas fa-envelope icon"></i>
+              <input type="email" class="form-input" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <i class="fas fa-lock icon"></i>
+              <input type="password" class="form-input" placeholder="••••••••">
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--primary)"> Remember me
+            </label>
+            <a href="#" style="color:var(--secondary);font-size:0.82rem;text-decoration:none">Forgot password?</a>
+          </div>
+          <button class="btn-glow w-100 py-3" onclick="showPage('dashboard')"><span><i class="fas fa-sign-in-alt me-2"></i>Sign In</span></button>
+          <div style="text-align:center;margin:20px 0;color:var(--muted);font-size:0.85rem">or continue with</div>
+          <div class="row g-2">
+            <div class="col-6"><button class="btn-outline-glow w-100 py-2" style="font-size:0.82rem"><i class="fab fa-google me-2"></i>Google</button></div>
+            <div class="col-6"><button class="btn-outline-glow w-100 py-2" style="font-size:0.82rem;border-color:var(--primary);color:var(--primary)"><i class="fab fa-github me-2"></i>GitHub</button></div>
+          </div>
+        </div>
+        <!-- Register form -->
+        <div id="register-form" style="display:none">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                <input type="text" class="form-input" placeholder="Rahul">
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-input" placeholder="Kumar">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <div class="input-icon-wrap">
+              <i class="fas fa-envelope icon"></i>
+              <input type="email" class="form-input" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Role</label>
+            <select class="form-input" style="appearance:none">
+              <option value="">Select your target role…</option>
+              <option>Software Engineer</option>
+              <option>Data Scientist</option>
+              <option>Product Manager</option>
+              <option>DevOps Engineer</option>
+              <option>ML Engineer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-icon-wrap">
+              <i class="fas fa-lock icon"></i>
+              <input type="password" class="form-input" placeholder="Create a strong password">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;color:var(--muted);cursor:pointer">
+              <input type="checkbox" style="accent-color:var(--primary);margin-top:2px"> 
+              I agree to the <a href="#" style="color:var(--secondary)">Terms of Service</a> and <a href="#" style="color:var(--secondary)">Privacy Policy</a>
+            </label>
+          </div>
+          <button class="btn-glow w-100 py-3" onclick="showPage('dashboard')"><span><i class="fas fa-user-plus me-2"></i>Create Account</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     STUDENT DASHBOARD
+     ============================================================ -->
+<div class="page" id="page-dashboard">
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-item active" onclick="showPage('dashboard')"><span class="sidebar-icon"><i class="fas fa-th-large"></i></span>Dashboard</div>
+        <div class="sidebar-item" onclick="showPage('interview')"><span class="sidebar-icon"><i class="fas fa-microphone"></i></span>Mock Interview</div>
+        <div class="sidebar-item" onclick="showPage('quiz')"><span class="sidebar-icon"><i class="fas fa-code"></i></span>Tech Quiz<span class="sidebar-badge">New</span></div>
+        <div class="sidebar-item" onclick="showPage('comm')"><span class="sidebar-icon"><i class="fas fa-comments"></i></span>Communication</div>
+        <div class="sidebar-item" onclick="showPage('resume')"><span class="sidebar-icon"><i class="fas fa-file-alt"></i></span>Resume AI</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Analytics</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-chart-bar"></i></span>Performance</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-trophy"></i></span>Leaderboard</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-history"></i></span>History</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Account</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-user"></i></span>Profile</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-cog"></i></span>Settings</div>
+        <div class="sidebar-item" onclick="showPage('home')"><span class="sidebar-icon"><i class="fas fa-sign-out-alt"></i></span>Logout</div>
+      </div>
+      <div class="sidebar-avatar">
+        <div class="avatar-img">RK</div>
+        <div><div class="avatar-name">Rahul Kumar</div><div class="avatar-role">Pro Plan · Active</div></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <div class="page-header">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h2>Welcome back, Rahul 👋</h2>
+            <p>Here's your performance overview for this week</p>
+          </div>
+          <button class="btn-glow" onclick="showPage('interview')"><span><i class="fas fa-play me-2"></i>Start Interview</span></button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(124,58,237,0.15)"><i class="fas fa-video" style="color:var(--primary)"></i></div>
+            <div class="stat-card-val gradient-text">47</div>
+            <div class="stat-card-label">Total Interviews</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+12%</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(6,182,212,0.15)"><i class="fas fa-smile" style="color:var(--secondary)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent">87%</div>
+            <div class="stat-card-label">Confidence Score</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+5%</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(59,130,246,0.15)"><i class="fas fa-comments" style="color:var(--accent)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent">91%</div>
+            <div class="stat-card-label">Communication</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+8%</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-code" style="color:var(--green)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--green),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">78%</div>
+            <div class="stat-card-label">Tech Quiz Score</div>
+            <div class="stat-card-trend" style="color:#fbbf24"><i class="fas fa-minus"></i>Stable</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <!-- Progress rings -->
+        <div class="col-lg-5">
+          <div class="glass-panel h-100">
+            <div class="panel-header">
+              <div class="panel-title">Score Overview</div>
+              <a class="panel-action">View All</a>
+            </div>
+            <div class="row g-3 justify-content-center">
+              <div class="col-4">
+                <div class="progress-ring-wrap">
+                  <svg class="progress-ring" width="90" height="90">
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="var(--glass2)" stroke-width="6"/>
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="url(#grad1)" stroke-width="6" stroke-linecap="round"
+                      stroke-dasharray="238.76" stroke-dashoffset="30" id="ring-fluency"/>
+                    <defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-label"><div class="val">87</div><div class="lbl">Fluency</div></div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="progress-ring-wrap">
+                  <svg class="progress-ring" width="90" height="90">
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="var(--glass2)" stroke-width="6"/>
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="url(#grad2)" stroke-width="6" stroke-linecap="round"
+                      stroke-dasharray="238.76" stroke-dashoffset="50" id="ring-grammar"/>
+                    <defs><linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-label"><div class="val">79</div><div class="lbl">Grammar</div></div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="progress-ring-wrap">
+                  <svg class="progress-ring" width="90" height="90">
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="var(--glass2)" stroke-width="6"/>
+                    <circle cx="45" cy="45" r="38" fill="none" stroke="url(#grad3)" stroke-width="6" stroke-linecap="round"
+                      stroke-dasharray="238.76" stroke-dashoffset="24" id="ring-conf"/>
+                    <defs><linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-label"><div class="val">90</div><div class="lbl">Confidence</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly bar chart -->
+        <div class="col-lg-7">
+          <div class="glass-panel h-100">
+            <div class="panel-header">
+              <div class="panel-title">Weekly Progress</div>
+              <a class="panel-action">This Week</a>
+            </div>
+            <div class="bar-chart" id="barChart">
+              <!-- bars rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Activity -->
+        <div class="col-lg-6">
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div class="panel-title">Recent Activity</div>
+              <a class="panel-action">See All</a>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green)"></div>
+              <div class="activity-text">Completed Mock Interview — <strong>System Design</strong></div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--secondary)"></div>
+              <div class="activity-text">Scored 92% in <strong>JavaScript Quiz</strong></div>
+              <div class="activity-time">5h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--primary)"></div>
+              <div class="activity-text">Resume analyzed — <strong>Score: 78/100</strong></div>
+              <div class="activity-time">1d ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--accent)"></div>
+              <div class="activity-text">Communication session — <strong>Fluency improved</strong></div>
+              <div class="activity-time">2d ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:#fbbf24"></div>
+              <div class="activity-text">Earned badge: <strong>🏆 Top Performer</strong></div>
+              <div class="activity-time">3d ago</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="col-lg-6">
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div class="panel-title">🏆 Leaderboard</div>
+              <a class="panel-action">View Full</a>
+            </div>
+            <div class="lb-item">
+              <div class="lb-rank" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#000">1</div>
+              <div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--primary),var(--secondary))">AS</div>
+              <div class="lb-name">Aisha Singh</div>
+              <div class="lb-score" style="color:var(--green)">98.4</div>
+            </div>
+            <div class="lb-item">
+              <div class="lb-rank" style="background:linear-gradient(135deg,#9ca3af,#6b7280);color:#fff">2</div>
+              <div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--accent),var(--pink))">VM</div>
+              <div class="lb-name">Vikram Mehta</div>
+              <div class="lb-score" style="color:var(--secondary)">95.1</div>
+            </div>
+            <div class="lb-item">
+              <div class="lb-rank" style="background:linear-gradient(135deg,#cd7f32,#a0522d);color:#fff">3</div>
+              <div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--green),var(--secondary))">NP</div>
+              <div class="lb-name">Neha Patel</div>
+              <div class="lb-score" style="color:var(--accent)">92.7</div>
+            </div>
+            <div class="lb-item" style="background:rgba(124,58,237,0.08);border-radius:10px;padding-left:12px;padding-right:12px;border:1px solid rgba(124,58,237,0.2)">
+              <div class="lb-rank" style="background:var(--primary);color:#fff">7</div>
+              <div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem">RK</div>
+              <div class="lb-name">Rahul Kumar <span style="font-size:0.72rem;color:var(--primary)">(You)</span></div>
+              <div class="lb-score" style="color:var(--primary)">87.3</div>
+            </div>
+            <div class="lb-item">
+              <div class="lb-rank" style="background:var(--glass2);color:var(--muted)">12</div>
+              <div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--pink),var(--primary))">SC</div>
+              <div class="lb-name">Sanjay Chandra</div>
+              <div class="lb-score" style="color:var(--muted)">83.9</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     MOCK INTERVIEW PAGE
+     ============================================================ -->
+<div class="page" id="page-interview">
+  <div class="dashboard-layout">
+    <aside class="sidebar" id="sidebar2">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Navigation</div>
+        <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon"><i class="fas fa-th-large"></i></span>Dashboard</div>
+        <div class="sidebar-item active"><span class="sidebar-icon"><i class="fas fa-microphone"></i></span>Mock Interview</div>
+        <div class="sidebar-item" onclick="showPage('quiz')"><span class="sidebar-icon"><i class="fas fa-code"></i></span>Tech Quiz</div>
+        <div class="sidebar-item" onclick="showPage('comm')"><span class="sidebar-icon"><i class="fas fa-comments"></i></span>Communication</div>
+        <div class="sidebar-item" onclick="showPage('resume')"><span class="sidebar-icon"><i class="fas fa-file-alt"></i></span>Resume AI</div>
+      </div>
+      <div class="sidebar-section mt-auto">
+        <div class="sidebar-label">Session Info</div>
+        <div style="padding:12px 8px">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px">Session Duration</div>
+          <div style="font-size:1.4rem;font-weight:900;font-family:'Space Mono',monospace" id="sessionTimer">00:07:24</div>
+        </div>
+        <div style="padding:0 8px 12px">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px">Questions</div>
+          <div style="font-size:0.9rem;font-weight:600">3 / 10</div>
+          <div class="quiz-progress-bar mt-2"><div class="quiz-progress-fill" style="width:30%"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h2><i class="fas fa-microphone me-2" style="color:var(--secondary)"></i>AI Mock Interview</h2>
+            <p>Full-Stack Engineer · Mid-Level · Google Style</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn-outline-glow py-2" style="font-size:0.85rem"><i class="fas fa-pause me-1"></i>Pause</button>
+            <button class="btn-glow py-2" style="font-size:0.85rem;background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 20px rgba(239,68,68,0.4)"><span>End Session</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="interview-layout">
+        <div class="interview-main">
+          <!-- AI interviewer -->
+          <div class="glass-panel">
+            <div class="ai-interviewer">
+              <div class="ai-avatar-large">
+                <div class="ai-avatar-large-inner">🤖</div>
+              </div>
+              <h5 style="font-weight:800;margin-bottom:8px">Aria AI</h5>
+              <div class="ai-status"><span class="ai-status-dot"></span>Speaking…</div>
+              <!-- Waveform -->
+              <div class="waveform mt-3" id="waveform">
+                <!-- bars injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Question -->
+          <div class="question-display">
+            <div class="q-num">Question 3 of 10</div>
+            <div class="q-text">"Explain the concept of closures in JavaScript and provide a real-world example where closures would be beneficial in an application."</div>
+            <div class="d-flex gap-3 mt-4 flex-wrap">
+              <span class="feedback-tag" style="border-color:rgba(6,182,212,0.3);color:var(--secondary)"><i class="fas fa-tag me-1"></i>JavaScript</span>
+              <span class="feedback-tag" style="border-color:rgba(124,58,237,0.3);color:var(--primary)"><i class="fas fa-signal me-1"></i>Medium</span>
+              <span class="feedback-tag" style="border-color:rgba(251,191,36,0.3);color:#fbbf24"><i class="fas fa-clock me-1"></i>2-3 min</span>
+            </div>
+          </div>
+
+          <!-- Voice controls -->
+          <div class="glass-panel">
+            <div class="voice-controls">
+              <button class="record-btn recording" id="recordBtn" onclick="toggleRecord()">
+                <i class="fas fa-microphone" id="recordIcon"></i>
+              </button>
+              <p style="font-size:0.85rem;color:var(--secondary);font-weight:600" id="recordLabel">Recording… Click to stop</p>
+              <div class="d-flex gap-3 justify-content-center mt-3">
+                <button class="btn-outline-glow py-2 px-4" style="font-size:0.82rem"><i class="fas fa-redo me-1"></i>Retry</button>
+                <button class="btn-glow py-2 px-4" style="font-size:0.82rem"><span><i class="fas fa-arrow-right me-1"></i>Next Question</span></button>
+              </div>
+            </div>
+            <!-- Transcript -->
+            <div style="padding:0 24px 24px">
+              <div style="font-size:0.78rem;color:var(--muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Live Transcript</div>
+              <div class="transcript-box">
+                A closure in JavaScript is a function that has access to its outer function's variables even after the outer function has returned. This happens because JavaScript functions maintain a reference to the scope chain... <span class="transcript-cursor"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side panel -->
+        <div class="interview-sidebar">
+          <!-- Confidence meter -->
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div class="panel-title">Confidence Meter</div>
+              <span style="color:var(--green);font-weight:700;font-size:0.9rem">87%</span>
+            </div>
+            <div class="confidence-meter mb-3">
+              <div class="confidence-fill" style="width:87%" id="confMeter"></div>
+            </div>
+            <div class="row g-2" style="font-size:0.78rem">
+              <div class="col-6"><div style="color:var(--muted)">Speech Rate</div><div style="font-weight:700;color:var(--secondary)">142 wpm</div></div>
+              <div class="col-6"><div style="color:var(--muted)">Pause Count</div><div style="font-weight:700;color:var(--green)">3</div></div>
+              <div class="col-6"><div style="color:var(--muted)">Filler Words</div><div style="font-weight:700;color:#fbbf24">2 (um, uh)</div></div>
+              <div class="col-6"><div style="color:var(--muted)">Eye Contact</div><div style="font-weight:700;color:var(--green)">Good</div></div>
+            </div>
+          </div>
+
+          <!-- AI Feedback -->
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div class="panel-title">AI Feedback Panel</div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-check" style="color:var(--green)"></i></div>
+              <div class="suggestion-text" style="color:var(--green)">Great opening — clear definition of closures</div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(251,191,36,0.15)"><i class="fas fa-exclamation" style="color:#fbbf24"></i></div>
+              <div class="suggestion-text" style="color:#fbbf24">Add a concrete code example to strengthen answer</div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(59,130,246,0.15)"><i class="fas fa-lightbulb" style="color:var(--accent)"></i></div>
+              <div class="suggestion-text">Mention event handlers or memoization as real-world use cases</div>
+            </div>
+          </div>
+
+          <!-- Session scores -->
+          <div class="glass-panel">
+            <div class="panel-title mb-3">Session Scores</div>
+            <div style="font-size:0.82rem;margin-bottom:10px">
+              <div class="d-flex justify-content-between mb-1"><span style="color:var(--muted)">Q1 — Intro</span><span style="color:var(--green);font-weight:700">9.2/10</span></div>
+              <div class="d-flex justify-content-between mb-1"><span style="color:var(--muted)">Q2 — React</span><span style="color:var(--secondary);font-weight:700">8.5/10</span></div>
+              <div class="d-flex justify-content-between mb-1"><span style="color:var(--muted)">Q3 — Closures</span><span style="color:#fbbf24;font-weight:700">In Progress…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     TECH QUIZ PAGE
+     ============================================================ -->
+<div class="page" id="page-quiz">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon"><i class="fas fa-th-large"></i></span>Dashboard</div>
+        <div class="sidebar-item" onclick="showPage('interview')"><span class="sidebar-icon"><i class="fas fa-microphone"></i></span>Mock Interview</div>
+        <div class="sidebar-item active"><span class="sidebar-icon"><i class="fas fa-code"></i></span>Tech Quiz</div>
+        <div class="sidebar-item" onclick="showPage('comm')"><span class="sidebar-icon"><i class="fas fa-comments"></i></span>Communication</div>
+        <div class="sidebar-item" onclick="showPage('resume')"><span class="sidebar-icon"><i class="fas fa-file-alt"></i></span>Resume AI</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2><i class="fas fa-code me-2" style="color:var(--secondary)"></i>Technical Quiz</h2>
+        <p>JavaScript · Advanced · 15 Questions · 20 Minutes</p>
+      </div>
+
+      <div class="quiz-progress-bar mb-2">
+        <div class="quiz-progress-fill" style="width:27%" id="quizBar"></div>
+      </div>
+      <div class="d-flex justify-content-between mb-4" style="font-size:0.8rem;color:var(--muted)">
+        <span>Question 4 of 15</span><span>Score: 3/3 Correct</span>
+      </div>
+
+      <div class="quiz-layout">
+        <div>
+          <div class="quiz-card">
+            <div class="quiz-q-num">Question 04 · JavaScript · Closures</div>
+            <div class="quiz-q-text">What will the following code output?</div>
+            <div class="code-snippet">
+<span class="code-keyword">for</span> (<span class="code-keyword">var</span> i = 0; i < 3; i++) {<br>
+&nbsp;&nbsp;<span class="code-func">setTimeout</span>(<span class="code-keyword">function</span>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;console.<span class="code-func">log</span>(i);<br>
+&nbsp;&nbsp;}, 1000);<br>
+}<br>
+<span class="code-comment">// What is logged?</span>
+            </div>
+            <div id="quizOptions">
+              <div class="quiz-option" onclick="selectOption(this, false)">
+                <div class="option-letter">A</div> 0, 1, 2 (logged with 1s intervals)
+              </div>
+              <div class="quiz-option" onclick="selectOption(this, false)">
+                <div class="option-letter">B</div> 0, 1, 2 (all logged after 1 second)
+              </div>
+              <div class="quiz-option" onclick="selectOption(this, true)">
+                <div class="option-letter">C</div> 3, 3, 3 (all logged after 1 second)
+              </div>
+              <div class="quiz-option" onclick="selectOption(this, false)">
+                <div class="option-letter">D</div> undefined, undefined, undefined
+              </div>
+            </div>
+            <div id="quizExplanation" style="display:none;margin-top:16px" class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-check" style="color:var(--green)"></i></div>
+              <div class="suggestion-text"><strong>Correct!</strong> Because <code>var</code> is function-scoped, all three callbacks share the same <code>i</code> variable. By the time the callbacks fire, the loop has completed and <code>i === 3</code>. Use <code>let</code> or an IIFE to capture the correct value.</div>
+            </div>
+            <div class="d-flex gap-3 mt-4">
+              <button class="btn-outline-glow py-2 px-4"><i class="fas fa-chevron-left me-1"></i>Previous</button>
+              <button class="btn-glow py-2 px-4 ms-auto" onclick="nextQuizQ()"><span>Next Question <i class="fas fa-chevron-right ms-1"></i></span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz sidebar -->
+        <div>
+          <div class="glass-panel mb-4">
+            <div class="panel-title mb-3">Timer</div>
+            <div class="timer-circle" id="timerCircle">
+              <div class="timer-inner" id="quizTimerDisplay">14:22</div>
+            </div>
+            <p style="text-align:center;color:var(--muted);font-size:0.78rem;margin-top:8px">Time Remaining</p>
+          </div>
+
+          <div class="glass-panel mb-4">
+            <div class="panel-title mb-3">Question Map</div>
+            <div class="d-flex flex-wrap gap-2">
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff">1</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff">2</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff">3</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--primary);border:2px solid var(--secondary);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff">4</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--glass2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:var(--muted)">5</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--glass2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:var(--muted)">6</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--glass2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:var(--muted)">7</div>
+              <div style="width:30px;height:30px;border-radius:6px;background:var(--glass2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:var(--muted)">8</div>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title mb-3">Topics</div>
+            <div style="font-size:0.82rem">
+              <div class="d-flex justify-content-between mb-2"><span style="color:var(--muted)">Closures</span><span style="color:var(--green);font-weight:700">4 Qs</span></div>
+              <div class="d-flex justify-content-between mb-2"><span style="color:var(--muted)">Async/Await</span><span style="color:var(--secondary);font-weight:700">3 Qs</span></div>
+              <div class="d-flex justify-content-between mb-2"><span style="color:var(--muted)">Prototypes</span><span style="color:var(--accent);font-weight:700">3 Qs</span></div>
+              <div class="d-flex justify-content-between"><span style="color:var(--muted)">ES6+ Features</span><span style="color:#fbbf24;font-weight:700">5 Qs</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     COMMUNICATION FEEDBACK PAGE
+     ============================================================ -->
+<div class="page" id="page-comm">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon"><i class="fas fa-th-large"></i></span>Dashboard</div>
+        <div class="sidebar-item" onclick="showPage('interview')"><span class="sidebar-icon"><i class="fas fa-microphone"></i></span>Mock Interview</div>
+        <div class="sidebar-item" onclick="showPage('quiz')"><span class="sidebar-icon"><i class="fas fa-code"></i></span>Tech Quiz</div>
+        <div class="sidebar-item active"><span class="sidebar-icon"><i class="fas fa-comments"></i></span>Communication</div>
+        <div class="sidebar-item" onclick="showPage('resume')"><span class="sidebar-icon"><i class="fas fa-file-alt"></i></span>Resume AI</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2><i class="fas fa-comments me-2" style="color:var(--accent)"></i>Communication Feedback</h2>
+        <p>Detailed analysis from your last session · Nov 15, 2025</p>
+      </div>
+
+      <!-- Score rings -->
+      <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-card-val gradient-text">87</div>
+            <div class="stat-card-label">Fluency Score</div>
+            <div style="font-size:0.72rem;color:var(--green);font-weight:600;margin-top:6px"><i class="fas fa-arrow-up me-1"></i>+6 from last</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent">79</div>
+            <div class="stat-card-label">Grammar Score</div>
+            <div style="font-size:0.72rem;color:var(--green);font-weight:600;margin-top:6px"><i class="fas fa-arrow-up me-1"></i>+3 from last</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--green),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">91</div>
+            <div class="stat-card-label">Confidence</div>
+            <div style="font-size:0.72rem;color:var(--green);font-weight:600;margin-top:6px"><i class="fas fa-arrow-up me-1"></i>+11 from last</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">83</div>
+            <div class="stat-card-label">Pronunciation</div>
+            <div style="font-size:0.72rem;color:#fbbf24;font-weight:600;margin-top:6px"><i class="fas fa-minus me-1"></i>No change</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score progress bars -->
+      <div class="comm-grid mb-4">
+        <div class="score-band">
+          <div class="score-label"><span>Fluency</span><span style="color:var(--text)">87/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:87%;background:linear-gradient(90deg,var(--primary),var(--secondary))"></div></div>
+          <div class="score-label"><span>Clarity</span><span style="color:var(--text)">82/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:82%;background:linear-gradient(90deg,var(--secondary),var(--accent))"></div></div>
+          <div class="score-label"><span>Pace</span><span style="color:var(--text)">75/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:75%;background:linear-gradient(90deg,var(--accent),var(--pink))"></div></div>
+        </div>
+        <div class="score-band">
+          <div class="score-label"><span>Grammar Accuracy</span><span style="color:var(--text)">79/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:79%;background:linear-gradient(90deg,var(--primary),var(--accent))"></div></div>
+          <div class="score-label"><span>Vocabulary Range</span><span style="color:var(--text)">88/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:88%;background:linear-gradient(90deg,var(--green),var(--secondary))"></div></div>
+          <div class="score-label"><span>Sentence Structure</span><span style="color:var(--text)">84/100</span></div>
+          <div class="score-bar"><div class="score-fill" style="width:84%;background:linear-gradient(90deg,var(--secondary),var(--primary))"></div></div>
+        </div>
+      </div>
+
+      <!-- Feedback tags & suggestions -->
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="glass-panel">
+            <div class="panel-title mb-3">Strengths</div>
+            <div class="d-flex flex-wrap">
+              <span class="feedback-tag" style="border-color:rgba(16,185,129,0.4);color:var(--green)"><i class="fas fa-check-circle me-1"></i>Clear articulation</span>
+              <span class="feedback-tag" style="border-color:rgba(16,185,129,0.4);color:var(--green)"><i class="fas fa-check-circle me-1"></i>Good vocabulary</span>
+              <span class="feedback-tag" style="border-color:rgba(16,185,129,0.4);color:var(--green)"><i class="fas fa-check-circle me-1"></i>Confident tone</span>
+              <span class="feedback-tag" style="border-color:rgba(16,185,129,0.4);color:var(--green)"><i class="fas fa-check-circle me-1"></i>Structured answers</span>
+              <span class="feedback-tag" style="border-color:rgba(16,185,129,0.4);color:var(--green)"><i class="fas fa-check-circle me-1"></i>Good pacing</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="glass-panel">
+            <div class="panel-title mb-3">Areas for Improvement</div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(251,191,36,0.15)"><i class="fas fa-exclamation-triangle" style="color:#fbbf24"></i></div>
+              <div class="suggestion-text">Reduce filler words ("um", "uh") — detected 8 times</div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(239,68,68,0.15)"><i class="fas fa-times-circle" style="color:#ef4444"></i></div>
+              <div class="suggestion-text">Avoid running sentences — use shorter, punchy statements</div>
+            </div>
+            <div class="suggestion-item">
+              <div class="suggestion-icon" style="background:rgba(59,130,246,0.15)"><i class="fas fa-lightbulb" style="color:var(--accent)"></i></div>
+              <div class="suggestion-text">Practice the STAR method for behavioral questions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     RESUME ANALYZER PAGE
+     ============================================================ -->
+<div class="page" id="page-resume">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon"><i class="fas fa-th-large"></i></span>Dashboard</div>
+        <div class="sidebar-item" onclick="showPage('interview')"><span class="sidebar-icon"><i class="fas fa-microphone"></i></span>Mock Interview</div>
+        <div class="sidebar-item" onclick="showPage('quiz')"><span class="sidebar-icon"><i class="fas fa-code"></i></span>Tech Quiz</div>
+        <div class="sidebar-item" onclick="showPage('comm')"><span class="sidebar-icon"><i class="fas fa-comments"></i></span>Communication</div>
+        <div class="sidebar-item active"><span class="sidebar-icon"><i class="fas fa-file-alt"></i></span>Resume AI</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-header">
+        <h2><i class="fas fa-file-alt me-2" style="color:var(--green)"></i>Resume Analyzer</h2>
+        <p>AI-powered resume analysis & optimization</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <!-- Upload zone -->
+          <div class="upload-zone mb-4" onclick="document.getElementById('resumeFile').click()">
+            <input type="file" id="resumeFile" style="display:none" accept=".pdf,.docx">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Drop your resume here</div>
+            <div class="upload-sub mb-3">Supports PDF, DOCX — Max 5MB</div>
+            <button class="btn-glow" style="font-size:0.85rem"><span><i class="fas fa-upload me-2"></i>Browse Files</span></button>
+          </div>
+
+          <!-- Analysis results (pre-populated for demo) -->
+          <div class="glass-panel">
+            <div class="panel-header">
+              <div class="panel-title">Analysis Results — Rahul_Kumar_Resume.pdf</div>
+              <span style="color:var(--green);font-size:0.78rem;font-weight:600"><i class="fas fa-check-circle me-1"></i>Analyzed</span>
+            </div>
+
+            <div style="font-size:0.85rem;margin-bottom:20px">
+              <div style="color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;font-size:0.75rem">Section Scores</div>
+              <div class="score-label"><span>Work Experience</span><span style="color:var(--text)">85/100</span></div>
+              <div class="score-bar mb-2"><div class="score-fill" style="width:85%;background:linear-gradient(90deg,var(--green),var(--secondary))"></div></div>
+              <div class="score-label"><span>Skills Section</span><span style="color:var(--text)">72/100</span></div>
+              <div class="score-bar mb-2"><div class="score-fill" style="width:72%;background:linear-gradient(90deg,var(--primary),var(--accent))"></div></div>
+              <div class="score-label"><span>Education</span><span style="color:var(--text)">90/100</span></div>
+              <div class="score-bar mb-2"><div class="score-fill" style="width:90%;background:linear-gradient(90deg,var(--secondary),var(--primary))"></div></div>
+              <div class="score-label"><span>ATS Compatibility</span><span style="color:var(--text)">68/100</span></div>
+              <div class="score-bar mb-2"><div class="score-fill" style="width:68%;background:linear-gradient(90deg,var(--accent),var(--pink))"></div></div>
+            </div>
+
+            <div style="font-size:0.85rem">
+              <div style="color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;font-size:0.75rem">AI Suggestions</div>
+              <div class="suggestion-item">
+                <div class="suggestion-icon" style="background:rgba(239,68,68,0.15)"><i class="fas fa-times" style="color:#ef4444"></i></div>
+                <div class="suggestion-text"><strong>Missing Keywords:</strong> Add "React.js", "Node.js", "REST APIs" to match job descriptions</div>
+              </div>
+              <div class="suggestion-item">
+                <div class="suggestion-icon" style="background:rgba(251,191,36,0.15)"><i class="fas fa-exclamation" style="color:#fbbf24"></i></div>
+                <div class="suggestion-text"><strong>Quantify Impact:</strong> "Improved performance" → "Improved load time by 40%"</div>
+              </div>
+              <div class="suggestion-item">
+                <div class="suggestion-icon" style="background:rgba(59,130,246,0.15)"><i class="fas fa-lightbulb" style="color:var(--accent)"></i></div>
+                <div class="suggestion-text"><strong>Summary Section:</strong> Add a 3-line professional summary at the top</div>
+              </div>
+              <div class="suggestion-item">
+                <div class="suggestion-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-check" style="color:var(--green)"></i></div>
+                <div class="suggestion-text"><strong>Format:</strong> Clean, single-page format — well structured</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score sidebar -->
+        <div class="col-lg-5">
+          <div class="glass-panel mb-4">
+            <div class="panel-title mb-4 text-center">Overall Resume Score</div>
+            <div class="resume-score-big mb-3">
+              <div class="resume-score-inner">
+                <div class="resume-score-val gradient-text">78</div>
+                <div class="resume-score-lbl">/ 100</div>
+              </div>
+            </div>
+            <div style="text-align:center;margin-bottom:16px">
+              <span style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);border-radius:100px;padding:4px 16px;font-size:0.78rem;font-weight:700">Good — Room for Improvement</span>
+            </div>
+            <button class="btn-glow w-100 py-3"><span><i class="fas fa-download me-2"></i>Download Improved Resume</span></button>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title mb-3">Match Analysis</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px">Paste a job description to see how well your resume matches</div>
+            <textarea class="form-input" rows="4" placeholder="Paste job description here…" style="resize:none"></textarea>
+            <button class="btn-outline-glow w-100 mt-3 py-2" style="font-size:0.85rem"><i class="fas fa-search me-2"></i>Analyze Match</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADMIN DASHBOARD
+     ============================================================ -->
+<div class="page" id="page-admin">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Admin Panel</div>
+        <div class="sidebar-item active"><span class="sidebar-icon"><i class="fas fa-tachometer-alt"></i></span>Overview</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-users"></i></span>Students<span class="sidebar-badge">1,284</span></div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-video"></i></span>Sessions</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-chart-line"></i></span>Analytics</div>
+        <div class="sidebar-item"><span class="sidebar-icon"><i class="fas fa-cog"></i></span>Settings</div>
+        <div class="sidebar-item" onclick="showPage('home')"><span class="sidebar-icon"><i class="fas fa-sign-out-alt"></i></span>Logout</div>
+      </div>
+      <div class="sidebar-avatar">
+        <div class="avatar-img" style="background:linear-gradient(135deg,var(--pink),var(--primary))">SA</div>
+        <div><div class="avatar-name">Super Admin</div><div class="avatar-role">Administrator</div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-header">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h2><i class="fas fa-shield-alt me-2" style="color:var(--pink)"></i>Admin Dashboard</h2>
+            <p>Platform overview & management</p>
+          </div>
+          <button class="btn-glow"><span><i class="fas fa-plus me-2"></i>Add Student</span></button>
+        </div>
+      </div>
+
+      <!-- Admin stat cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(124,58,237,0.15)"><i class="fas fa-users" style="color:var(--primary)"></i></div>
+            <div class="stat-card-val gradient-text">1,284</div>
+            <div class="stat-card-label">Total Students</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+48 today</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(6,182,212,0.15)"><i class="fas fa-video" style="color:var(--secondary)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent">8,471</div>
+            <div class="stat-card-label">Total Sessions</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+124 today</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(16,185,129,0.15)"><i class="fas fa-dollar-sign" style="color:var(--green)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--green),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">₹2.4L</div>
+            <div class="stat-card-label">Monthly Revenue</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+18%</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-card-icon" style="background:rgba(236,72,153,0.15)"><i class="fas fa-star" style="color:var(--pink)"></i></div>
+            <div class="stat-card-val" style="background:linear-gradient(135deg,var(--pink),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">4.8</div>
+            <div class="stat-card-label">Avg Rating</div>
+            <div class="stat-card-trend"><i class="fas fa-arrow-up"></i>+0.2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students table -->
+      <div class="glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Students</div>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-input py-1 px-3" placeholder="Search…" style="width:200px;font-size:0.82rem">
+            <button class="btn-outline-glow py-1 px-3" style="font-size:0.82rem"><i class="fas fa-filter"></i></button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Plan</th>
+                <th>Sessions</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem">AS</div>Aisha Singh</div></td>
+                <td style="color:var(--muted)">aisha@gmail.com</td>
+                <td><span class="feedback-tag" style="border-color:rgba(251,191,36,0.4);color:#fbbf24;padding:2px 10px;font-size:0.72rem">Pro</span></td>
+                <td>48</td>
+                <td style="color:var(--green);font-weight:700">98.4</td>
+                <td><span class="badge-status badge-active"><span class="mini-badge-dot"></span>Active</span></td>
+                <td><a href="#" style="color:var(--secondary);font-size:0.82rem;margin-right:8px">Edit</a><a href="#" style="color:#ef4444;font-size:0.82rem">Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--accent),var(--pink))">VM</div>Vikram Mehta</div></td>
+                <td style="color:var(--muted)">vikram@outlook.com</td>
+                <td><span class="feedback-tag" style="border-color:rgba(124,58,237,0.4);color:var(--primary);padding:2px 10px;font-size:0.72rem">Team</span></td>
+                <td>35</td>
+                <td style="color:var(--secondary);font-weight:700">95.1</td>
+                <td><span class="badge-status badge-active"><span class="mini-badge-dot"></span>Active</span></td>
+                <td><a href="#" style="color:var(--secondary);font-size:0.82rem;margin-right:8px">Edit</a><a href="#" style="color:#ef4444;font-size:0.82rem">Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--green),var(--secondary))">NP</div>Neha Patel</div></td>
+                <td style="color:var(--muted)">neha.p@iit.ac.in</td>
+                <td><span class="feedback-tag" style="border-color:rgba(6,182,212,0.4);color:var(--secondary);padding:2px 10px;font-size:0.72rem">Free</span></td>
+                <td>22</td>
+                <td style="color:var(--accent);font-weight:700">92.7</td>
+                <td><span class="badge-status badge-pending"><span class="mini-badge-dot"></span>Trial</span></td>
+                <td><a href="#" style="color:var(--secondary);font-size:0.82rem;margin-right:8px">Edit</a><a href="#" style="color:#ef4444;font-size:0.82rem">Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem">RK</div>Rahul Kumar</div></td>
+                <td style="color:var(--muted)">rahul.k@gmail.com</td>
+                <td><span class="feedback-tag" style="border-color:rgba(251,191,36,0.4);color:#fbbf24;padding:2px 10px;font-size:0.72rem">Pro</span></td>
+                <td>47</td>
+                <td style="color:var(--primary);font-weight:700">87.3</td>
+                <td><span class="badge-status badge-active"><span class="mini-badge-dot"></span>Active</span></td>
+                <td><a href="#" style="color:var(--secondary);font-size:0.82rem;margin-right:8px">Edit</a><a href="#" style="color:#ef4444;font-size:0.82rem">Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="d-flex align-items-center gap-2"><div class="avatar-img" style="width:32px;height:32px;font-size:0.75rem;background:linear-gradient(135deg,var(--pink),var(--primary))">SC</div>Sanjay Chandra</div></td>
+                <td style="color:var(--muted)">sanjay.c@bits.ac.in</td>
+                <td><span class="feedback-tag" style="border-color:rgba(6,182,212,0.4);color:var(--secondary);padding:2px 10px;font-size:0.72rem">Free</span></td>
+                <td>18</td>
+                <td style="color:var(--muted);font-weight:700">83.9</td>
+                <td><span class="badge-status badge-inactive"><span class="mini-badge-dot"></span>Inactive</span></td>
+                <td><a href="#" style="color:var(--secondary);font-size:0.82rem;margin-right:8px">Edit</a><a href="#" style="color:#ef4444;font-size:0.82rem">Remove</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-4" style="font-size:0.82rem">
+          <span style="color:var(--muted)">Showing 5 of 1,284 students</span>
+          <div class="d-flex gap-2">
+            <button class="btn-outline-glow py-1 px-3" style="font-size:0.78rem"><i class="fas fa-chevron-left"></i></button>
+            <button class="btn-glow py-1 px-3" style="font-size:0.78rem"><span>1</span></button>
+            <button class="btn-outline-glow py-1 px-3" style="font-size:0.78rem">2</button>
+            <button class="btn-outline-glow py-1 px-3" style="font-size:0.78rem">3</button>
+            <button class="btn-outline-glow py-1 px-3" style="font-size:0.78rem"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     CHATBOT FAB
+     ============================================================ -->
+<div class="chatbot-fab">
+  <div class="chatbot-panel" id="chatPanel">
+    <div class="chatbot-header">
+      <div class="chatbot-header-avatar">🤖</div>
+      <div><div class="chatbot-header-title">Aria AI Assistant</div><div class="chatbot-header-sub">Online · Replies instantly</div></div>
+      <button onclick="toggleChat()" style="background:none;border:none;color:rgba(255,255,255,0.7);margin-left:auto;cursor:pointer"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chatbot-msgs" id="chatMsgs">
+      <div class="chat-msg ai">Hi Rahul! 👋 How can I help you prepare for your interview today?</div>
+      <div class="chat-msg user">Give me a quick tip on System Design</div>
+      <div class="chat-msg ai">Sure! For System Design, always start by clarifying requirements, then estimate scale. Use the FAANG approach: Functional requirements → Non-functional → High-level design → Deep dive. Good luck! 💪</div>
+    </div>
+    <div class="chatbot-input">
+      <input type="text" placeholder="Ask anything…" id="chatInput" onkeypress="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+  <button class="chatbot-btn" onclick="toggleChat()" id="chatBtn">
+    <i class="fas fa-robot" id="chatIcon"></i>
+  </button>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ============================================================
+// LOADING
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.add('hide');
+  }, 1800);
+});
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + id);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+    // update nav active state
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  }
+  if (id === 'dashboard' || id === 'interview' || id === 'quiz' || id === 'comm' || id === 'resume' || id === 'admin') {
+    initDashboard();
+  }
+}
+
+// ============================================================
+// THEME TOGGLE
+// ============================================================
+function toggleTheme() {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+// ============================================================
+// AUTH TABS
+// ============================================================
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+// ============================================================
+// COUNTER ANIMATION
+// ============================================================
+function animateCounter(el, target, suffix = '') {
+  let start = 0;
+  const step = target / 60;
+  const update = () => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start).toLocaleString() + suffix;
+    if (start < target) requestAnimationFrame(update);
+  };
+  update();
+}
+
+// ============================================================
+// DASHBOARD INIT
+// ============================================================
+let dashInit = false;
+function initDashboard() {
+  if (dashInit) return;
+  dashInit = true;
+
+  // Animate stats on home
+  setTimeout(() => {
+    const s1 = document.getElementById('stat1');
+    const s2 = document.getElementById('stat2');
+    const s3 = document.getElementById('stat3');
+    const s4 = document.getElementById('stat4');
+    if (s1) animateCounter(s1, 50000, '+');
+    if (s2) animateCounter(s2, 240000, '+');
+    if (s3) animateCounter(s3, 500, '+');
+    if (s4) animateCounter(s4, 94, '%');
+  }, 200);
+
+  // Bar chart
+  const chart = document.getElementById('barChart');
+  if (chart) {
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const vals = [45, 72, 60, 88, 55, 91, 78];
+    const max = 100;
+    chart.innerHTML = days.map((d, i) => `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${(vals[i]/max)*100}%" title="${vals[i]}%"></div>
+        <div class="bar-day">${d}</div>
+      </div>
+    `).join('');
+  }
+
+  // Waveform
+  const wf = document.getElementById('waveform');
+  if (wf) {
+    wf.innerHTML = Array.from({length:20}, (_, i) => `
+      <div class="wave-bar" style="height:${Math.random()*30+10}px;animation-delay:${i*0.08}s"></div>
+    `).join('');
+  }
+
+  // Session timer
+  let secs = 444;
+  setInterval(() => {
+    secs++;
+    const m = String(Math.floor(secs / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    const el = document.getElementById('sessionTimer');
+    if (el) el.textContent = `00:${m}:${s}`;
+  }, 1000);
+
+  // Quiz timer
+  let qSecs = 862;
+  setInterval(() => {
+    qSecs--;
+    if (qSecs < 0) qSecs = 0;
+    const m = String(Math.floor(qSecs / 60)).padStart(2, '0');
+    const s = String(qSecs % 60).padStart(2, '0');
+    const el = document.getElementById('quizTimerDisplay');
+    if (el) el.textContent = `${m}:${s}`;
+    // update conic gradient
+    const pct = qSecs / 900;
+    const el2 = document.getElementById('timerCircle');
+    if (el2) el2.style.background = `conic-gradient(var(--primary) 0deg ${pct*360}deg, var(--glass2) ${pct*360}deg)`;
+  }, 1000);
+}
+
+// ============================================================
+// HOME PAGE STATS
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const s1 = document.getElementById('stat1');
+    const s2 = document.getElementById('stat2');
+    const s3 = document.getElementById('stat3');
+    const s4 = document.getElementById('stat4');
+    if (s1) animateCounter(s1, 50000, '+');
+    if (s2) animateCounter(s2, 240000, '+');
+    if (s3) animateCounter(s3, 500, '+');
+    if (s4) animateCounter(s4, 94, '%');
+  }, 2000);
+
+  // Waveform on home load
+  const wf = document.getElementById('waveform');
+  if (wf) {
+    wf.innerHTML = Array.from({length:20}, (_, i) => `
+      <div class="wave-bar" style="height:${Math.random()*30+10}px;animation-delay:${i*0.08}s"></div>
+    `).join('');
+  }
+
+  // Bar chart
+  const chart = document.getElementById('barChart');
+  if (chart) {
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const vals = [45, 72, 60, 88, 55, 91, 78];
+    chart.innerHTML = days.map((d, i) => `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${vals[i]}%"></div>
+        <div class="bar-day">${d}</div>
+      </div>
+    `).join('');
+  }
+});
+
+// ============================================================
+// VOICE RECORDING TOGGLE
+// ============================================================
+let recording = true;
+function toggleRecord() {
+  recording = !recording;
+  const btn = document.getElementById('recordBtn');
+  const icon = document.getElementById('recordIcon');
+  const label = document.getElementById('recordLabel');
+  btn.classList.toggle('recording', recording);
+  icon.className = recording ? 'fas fa-microphone' : 'fas fa-stop';
+  label.textContent = recording ? 'Recording… Click to stop' : 'Click to start recording';
+}
+
+// ============================================================
+// QUIZ OPTION SELECT
+// ============================================================
+function selectOption(el, correct) {
+  document.querySelectorAll('.quiz-option').forEach(o => {
+    o.classList.remove('selected', 'correct', 'wrong');
+  });
+  el.classList.add(correct ? 'correct' : 'wrong');
+  // show correct if wrong
+  if (!correct) {
+    document.querySelectorAll('.quiz-option')[2].classList.add('correct');
+  }
+  document.getElementById('quizExplanation').style.display = 'flex';
+}
+
+function nextQuizQ() {
+  const bar = document.getElementById('quizBar');
+  if (bar) bar.style.width = '40%';
+  document.querySelectorAll('.quiz-option').forEach(o => {
+    o.classList.remove('selected','correct','wrong');
+  });
+  document.getElementById('quizExplanation').style.display = 'none';
+}
+
+// ============================================================
+// CHATBOT
+// ============================================================
+let chatOpen = false;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const panel = document.getElementById('chatPanel');
+  const icon = document.getElementById('chatIcon');
+  panel.classList.toggle('open', chatOpen);
+  icon.className = chatOpen ? 'fas fa-times' : 'fas fa-robot';
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msgs = document.getElementById('chatMsgs');
+  const text = input.value.trim();
+  if (!text) return;
+  msgs.innerHTML += `<div class="chat-msg user">${text}</div>`;
+  input.value = '';
+  setTimeout(() => {
+    msgs.innerHTML += `<div class="chat-msg ai">That's a great question! I'm analyzing your query and preparing personalized feedback based on your performance data… 🤔</div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 800);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ============================================================
+// FADE-IN OBSERVER
+// ============================================================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .stat-card, .testimonial-card, .glass-panel, .step-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+
+// Confidence meter animation
+setTimeout(() => {
+  const cm = document.getElementById('confMeter');
+  if (cm) { cm.style.width = '0'; setTimeout(() => cm.style.width = '87%', 100); }
+}, 300);
+</script>
+</body>
+</html>
